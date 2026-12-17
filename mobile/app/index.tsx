@@ -1,12 +1,25 @@
-
+import { View } from 'react-native';
 import { Redirect } from 'expo-router';
-import { useAuth } from '../context/AuthContext';
+import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
+import { useAuth } from '@/features/auth';
+import { colors } from '@/theme';
 
 export default function Index() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isHydrating } = useAuth();
+
+  if (isHydrating) {
+    return (
+      <View
+        className="flex-1 justify-center"
+        style={{ backgroundColor: colors.background.primary }}
+      >
+        <LoadingIndicator message="Restoring session..." />
+      </View>
+    );
+  }
 
   return isAuthenticated ? (
-    <Redirect href="/(tabs)/home" />
+    <Redirect href="/(protected)/(tabs)/home" />
   ) : (
     <Redirect href="/(auth)/login" />
   );
