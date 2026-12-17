@@ -1,38 +1,62 @@
+const env = require("./config/env");
+const { connectDB, disconnectDB } = require("./config/db");
+const { connectRedis, disconnectRedis } = require("./config/redis");
+const app = require("./app");
+const { initSocketServer } = require("./sockets");
+const logger = require("./utils/logger");
 
-const express = require("express");
-const cors = require("cors");
-require("dotenv").config();
+let server = null;
+let shuttingDown = false;
 
-const connectDB = require("./config/db");
+const shutdown = async (signal, exitCode = 0) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
 
-const app = express();
+  logger.info("Server", `Shutdown initiated (${signal})`);
 
-app.use(cors());
-app.use(express.json());
+  const forceTimer = setTimeout(() => {
+    logger.error("Server", "Forced shutdown after timeout");
+    process.exit(1);
+  }, 10000);
+  forceTimer.unref();
 
-app.get("/", (req, res) => {
-  res.json({
-    message: "Adaptive AI Honeypot API is running",
-    status: "success"
-  });
+  try {
+    if (server) {
+      await new Promise((resolve) => server.close(resolve));
+      logger.info("Server", "HTTP server closed");
+    }
+    await Promise.allSettled([disconnectDB(), disconnectRedis()]);
+    clearTimeout(forceTimer);
+    logger.info("Server", "Graceful shutdown complete");
+    process.exit(exitCode);
+  } catch (error) {
+    logger.error("Server", "Error during shutdown", { error: error.message });
+    process.exit(1);
+  }
+};
+
+process.on("SIGINT", () => void shutdown("SIGINT", 0));
+process.on("SIGTERM", () => void shutdown("SIGTERM", 0));
+process.on("unhandledRejection", (reason) => {
+  const message = reason instanceof Error ? reason.message : String(reason);
+  logger.error("Process", "Unhandled promise rejection", { error: message });
+});
+process.on("uncaughtException", (error) => {
+  logger.error("Process", "Uncaught exception", { error: error.message });
+  void shutdown("uncaughtException", 1);
 });
 
-const PORT = process.env.PORT || 5000;
-
-const userRoutes = require("./routes/userRoutes");
-
-app.use("/api/users", userRoutes);
-
-const authRoutes = require("./routes/authRoutes");
-
-app.use("/api/auth", authRoutes);
-
 const startServer = async () => {
+  logger.info("Server", "Initializing Adaptive AI Honeypot backend...");
   await connectDB();
+  await connectRedis();
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
+  server = app.listen(env.port, "0.0.0.0", () => {
+    logger.info("Server", `Running on http://0.0.0.0:${env.port}`, {
+      env: env.nodeEnv,
+    });
   });
+  initSocketServer(server);
 };
 
 startServer();
