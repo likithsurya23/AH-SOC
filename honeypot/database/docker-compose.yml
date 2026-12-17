@@ -1,0 +1,30 @@
+services:
+  database-honeypot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: adaptive-honeypot-db-01
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "3306:3306"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: "0.50"
+    networks:
+      - honeypot-db-dmz
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+networks:
+  honeypot-db-dmz:
+    driver: bridge
+    internal: false
