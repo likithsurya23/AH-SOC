@@ -1,0 +1,54 @@
+# Environment & Secrets (keep .env.example templates)
+.env
+.env.*
+!.env.example
+
+# TLS Certificates & Database Backups
+deploy/certs/*.pem
+deploy/certs/*.key
+deploy/certs/*.crt
+backups/
+*.archive.gz
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Expo / React Native / Mobile Builds
+.expo/
+dist/
+web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+*.apk
+*.aab
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/app/.cxx/
+
+# Honeypot Runtime Artifacts
+ssh_host_*_key*
+*.log
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
