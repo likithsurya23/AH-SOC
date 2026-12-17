@@ -1,0 +1,44 @@
+{
+  "datasetName": "ssh-eval-benchmark",
+  "datasetVersion": "1.0",
+  "description": "Controlled multi-turn SSH evaluation scenarios covering identity, stateful filesystem operations, and error-handling consistency.",
+  "scenarios": [
+    {
+      "id": "recon-identity",
+      "name": "System & Identity Reconnaissance",
+      "username": "root",
+      "commands": [
+        "whoami",
+        "id",
+        "hostname",
+        "uname -a",
+        "pwd"
+      ]
+    },
+    {
+      "id": "fs-statefulness",
+      "name": "Stateful Filesystem Navigation & Mutation",
+      "username": "root",
+      "commands": [
+        "pwd",
+        "mkdir /tmp/eval_stage",
+        "cd /tmp/eval_stage",
+        "pwd",
+        "touch payload.sh",
+        "ls -la",
+        "cd /etc",
+        "cat os-release"
+      ]
+    },
+    {
+      "id": "error-and-negative-checks",
+      "name": "Missing Files & Unavailable Binaries",
+      "username": "root",
+      "commands": [
+        "cat /nonexistent_eval_file",
+        "cd /no_such_eval_dir",
+        "nmap 127.0.0.1"
+      ]
+    }
+  ]
+}
