@@ -174,6 +174,20 @@ const publishAuditCreated = (audit) => {
   });
 };
 
+const publishServerHeartbeat = (server) => {
+  if (!server) return;
+  emitSafe("server:heartbeat", {
+    serverId: server.serverId,
+    status: server.status,
+    cpuPercent: server.cpuPercent,
+    memoryPercent: server.memoryPercent,
+    diskPercent: server.diskPercent,
+    uptimeSeconds: server.uptimeSeconds,
+    pendingSyncItems: server.pendingSyncItems,
+    lastHeartbeatAt: server.lastHeartbeatAt,
+  });
+};
+
 module.exports = {
   setSocketServer,
   publishSessionCreated,
@@ -188,4 +202,5 @@ module.exports = {
   publishEvaluationUpdated,
   publishResponderUpdated,
   publishAuditCreated,
+  publishServerHeartbeat,
 };

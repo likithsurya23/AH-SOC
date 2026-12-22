@@ -47,6 +47,24 @@ function validateEnv() {
       process.env.DECOY_HEARTBEAT_SECRET ||
       ""
     ).trim(),
+    honeypotRuntimeUrl: (process.env.HONEYPOT_RUNTIME_URL || "").trim().replace(/\/+$/, ""),
+    socApiKey: (process.env.SOC_API_KEY || "").trim(),
+    socSharedSecret: (process.env.SOC_SHARED_SECRET || "").trim(),
+    socSignatureTtlSeconds: parsePositiveInt(
+      process.env.SOC_SIGNATURE_TTL_SECONDS,
+      300,
+      "SOC_SIGNATURE_TTL_SECONDS"
+    ),
+    honeypotRuntimeTimeoutMs: parsePositiveInt(
+      process.env.HONEYPOT_RUNTIME_TIMEOUT_MS,
+      5000,
+      "HONEYPOT_RUNTIME_TIMEOUT_MS"
+    ),
+    serverHeartbeatStaleSeconds: parsePositiveInt(
+      process.env.SERVER_HEARTBEAT_STALE_SECONDS,
+      90,
+      "SERVER_HEARTBEAT_STALE_SECONDS"
+    ),
     redisUrl: process.env.REDIS_URL ? process.env.REDIS_URL.trim() : "",
     corsOrigins,
     bodyLimit: process.env.BODY_LIMIT || "100kb",

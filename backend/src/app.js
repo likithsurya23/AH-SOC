@@ -19,7 +19,14 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
-app.use(express.json({ limit: env.bodyLimit }));
+app.use(
+  express.json({
+    limit: env.bodyLimit,
+    verify: (req, _res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 app.use(express.urlencoded({ extended: false, limit: env.bodyLimit }));
 app.use(requestLogger);
 app.use("/api", apiLimiter);

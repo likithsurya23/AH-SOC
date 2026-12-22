@@ -9,6 +9,7 @@ const evaluationRoutes = require("../modules/evaluations/evaluation.routes");
 const eventRoutes = require("../modules/sessions/event.routes");
 const healthRoutes = require("../modules/health/health.routes");
 const notificationRoutes = require("../modules/notifications/notification.routes");
+const serverRoutes = require("../modules/servers/server.routes");
 const sessionInternalRoutes = require("../modules/sessions/session.internal.routes");
 const sessionRoutes = require("../modules/sessions/session.routes");
 const threatRoutes = require("../modules/threats/threat.routes");
@@ -28,6 +29,7 @@ router.use("/ai", aiRoutes);
 router.use("/evaluations", evaluationRoutes);
 router.use("/threats", threatRoutes);
 router.use("/notifications", notificationRoutes);
+router.use("/servers", serverRoutes);
 router.use("/audit-logs", auditLogRoutes);
 
 module.exports = router;
