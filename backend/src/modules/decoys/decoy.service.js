@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const env = require("../../config/env");
 const AppError = require("../../utils/appError");
 const logger = require("../../utils/logger");
 const AuditLog = require("../audit-logs/auditLog.model");
@@ -94,6 +95,27 @@ const registerDecoy = async (input, actor, meta = {}) => {
     updatedBy: actor._id,
   });
 
+  if (env.honeypotRuntimeUrl) {
+    try {
+      await decoyRuntime.executeLifecycleAction({
+        decoy,
+        action: "create",
+        params: {
+          decoy_id: decoy.decoyId,
+          name: decoy.name,
+          service_type: decoy.serviceType,
+          host_port: decoy.port,
+          bind_host: decoy.host === "0.0.0.0" ? "127.0.0.1" : decoy.host,
+          ...(decoy.containerName ? { container_name: decoy.containerName } : {}),
+        },
+        actorEmail: actor?.email || null,
+      });
+    } catch (err) {
+      await decoyRepository.deleteByDecoyId(decoy.decoyId).catch(() => {});
+      throw err;
+    }
+  }
+
   await recordDecoyAudit({
     action: "DECOY_REGISTERED",
     description: `Registered ${decoy.serviceType.toUpperCase()} decoy "${decoy.decoyId}" on port ${decoy.port}`,
@@ -179,7 +201,7 @@ const checkDecoyHealth = async (decoyId) => {
     lastHeartbeatAt: decoy.lastHeartbeatAt,
     heartbeatAgeSeconds,
     stale,
-    runtime: decoyRuntime.getRuntimeStatus(),
+    runtime: await decoyRuntime.getRuntimeStatus(),
   };
 };
 
@@ -228,7 +250,18 @@ const requestLifecycleAction = async (decoyId, action, actor, meta = {}) => {
   validateLifecycleTransition(decoy.status, action);
 
   try {
-    const result = await decoyRuntime.executeLifecycleAction({ decoy, action });
+    const runtimeResult = await decoyRuntime.executeLifecycleAction({
+      decoy,
+      action,
+      actorEmail: actor?.email || null,
+    });
+    const nextStatus = action === "stop" ? "offline" : "online";
+    const updated = await decoyRepository.updateConfigByDecoyId(decoyId, {
+      status: nextStatus,
+      lastHeartbeatAt: new Date(),
+      ...(action === "stop" ? { uptimeSeconds: 0, activeSessionsCount: 0 } : {}),
+    });
+    sessionPublisher.publishDecoyUpdated(updated || decoy);
     await recordDecoyAudit({
       action: `DECOY_${action.toUpperCase()}_REQUESTED`,
       description: `Executed ${action} on decoy "${decoyId}"`,
@@ -237,7 +270,11 @@ const requestLifecycleAction = async (decoyId, action, actor, meta = {}) => {
       decoyId,
       meta,
     });
-    return result;
+    return {
+      message: `Decoy "${decoyId}" ${action} completed`,
+      decoy: updated || decoy,
+      runtime: runtimeResult,
+    };
   } catch (err) {
     await recordDecoyAudit({
       action: `DECOY_${action.toUpperCase()}_REQUESTED`,
@@ -251,6 +288,33 @@ const requestLifecycleAction = async (decoyId, action, actor, meta = {}) => {
   }
 };
 
+const deleteDecoy = async (decoyId, actor, meta = {}) => {
+  const decoy = await getDecoy(decoyId);
+
+  if (env.honeypotRuntimeUrl) {
+    await decoyRuntime.executeLifecycleAction({
+      decoy,
+      action: "delete",
+      actorEmail: actor?.email || null,
+    });
+  }
+
+  await decoyRepository.deleteByDecoyId(decoyId);
+  await recordDecoyAudit({
+    action: "DECOY_DELETED",
+    description: `Deleted decoy "${decoyId}"`,
+    outcome: "success",
+    actor,
+    decoyId,
+    meta,
+  });
+  sessionPublisher.publishDecoyUpdated({
+    ...(typeof decoy.toObject === "function" ? decoy.toObject() : decoy),
+    status: "offline",
+  });
+  return { decoyId, deleted: true };
+};
+
 module.exports = {
   listDecoys,
   getDecoy,
@@ -259,4 +323,5 @@ module.exports = {
   checkDecoyHealth,
   recordHeartbeat,
   requestLifecycleAction,
+  deleteDecoy,
 };

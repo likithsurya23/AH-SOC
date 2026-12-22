@@ -36,6 +36,10 @@ const recordHeartbeatByDecoyId = async (decoyId, heartbeatUpdates) => {
   );
 };
 
+const deleteByDecoyId = async (decoyId) => {
+  return Decoy.findOneAndDelete({ decoyId });
+};
+
 module.exports = {
   findAll,
   findByDecoyId,
@@ -43,4 +47,5 @@ module.exports = {
   createDecoy,
   updateConfigByDecoyId,
   recordHeartbeatByDecoyId,
+  deleteByDecoyId,
 };

@@ -137,6 +137,26 @@ const handleLifecycleAction = (action) => async (req, res, next) => {
   }
 };
 
+const deleteDecoy = async (req, res, next) => {
+  try {
+    const result = await decoyService.deleteDecoy(
+      req.params.decoyId,
+      req.user,
+      extractRequestMeta(req)
+    );
+    res.json({
+      message: "Decoy deleted successfully",
+      ...result,
+    });
+  } catch (error) {
+    if (!error.isOperational) {
+      logger.error("Decoys", "Delete decoy failed", { error: error.message });
+      return res.status(500).json({ message: "Failed to delete decoy" });
+    }
+    next(error);
+  }
+};
+
 module.exports = {
   listDecoys,
   registerDecoy,
@@ -147,4 +167,5 @@ module.exports = {
   startDecoy: handleLifecycleAction("start"),
   stopDecoy: handleLifecycleAction("stop"),
   restartDecoy: handleLifecycleAction("restart"),
+  deleteDecoy,
 };

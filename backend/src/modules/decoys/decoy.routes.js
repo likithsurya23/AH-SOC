@@ -19,5 +19,6 @@ router.get("/:decoyId/health", decoyController.checkDecoyHealth);
 router.post("/:decoyId/start", requireAdmin, decoyController.startDecoy);
 router.post("/:decoyId/stop", requireAdmin, decoyController.stopDecoy);
 router.post("/:decoyId/restart", requireAdmin, decoyController.restartDecoy);
+router.delete("/:decoyId", requireAdmin, decoyController.deleteDecoy);
 
 module.exports = router;
