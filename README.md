@@ -10,7 +10,12 @@ An M.Tech cybersecurity research and operations platform combining isolated SSH,
 - **`mobile/`** — React Native + Expo Router + NativeWind + Victory Native / Skia administrator mobile application.
 - **`deploy/`** — NGINX TLS reverse proxy template (`deploy/nginx/adaptive-honeypot.conf`) and MongoDB backup/recovery guide (`deploy/BACKUP_AND_RECOVERY.md`).
 
-> The honeypot decoy services (`honeypot/ssh`, `honeypot/http`, `honeypot/database`, `honeypot/cowrie`) and the research evaluation runner (`evaluation/`) live in the sibling `Adaptive-Honeypot-Server` repository and communicate with this backend over authenticated HTTP(S) ingestion and heartbeat endpoints.
+- **`honeypot/`** — Honeypot subsystem:
+  - `honeypot/decoys/` — Dockerized SSH, HTTP, and Database (MySQL-compatible) decoy servers, plus the isolated Cowrie baseline.
+  - `honeypot/runtime/` — FastAPI runtime engine, SQLite storage, and local Hugging Face LLM responder.
+  - `honeypot/evaluation/` — Research evaluation runner and scenarios (`honeypot/evaluation/scenarios/`).
+  - `honeypot/storage/` — Runtime data, logs, local model weights, and evaluation results.
+  - `honeypot/scripts/` & `honeypot/docs/` — Backup/restore scripts and deployment/integration documentation.
 
 ---
 

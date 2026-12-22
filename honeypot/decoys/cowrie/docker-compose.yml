@@ -1,0 +1,24 @@
+services:
+  cowrie-baseline:
+    image: cowrie/cowrie:2.6.0
+    container_name: adaptive-honeypot-cowrie-baseline
+    restart: "no"
+    ports:
+      - "2223:2222"
+    read_only: false
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: "0.50"
+    networks:
+      - cowrie-eval-isolated
+
+networks:
+  cowrie-eval-isolated:
+    driver: bridge
+    internal: true

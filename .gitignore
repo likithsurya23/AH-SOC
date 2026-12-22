@@ -43,9 +43,29 @@ mobile/android/build/
 mobile/android/app/build/
 mobile/android/app/.cxx/
 
-# Honeypot Runtime Artifacts
+# Honeypot Runtime Artifacts, Storage, Databases & Model Weights
 ssh_host_*_key*
 *.log
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+*.onnx
+honeypot/storage/data/*
+!honeypot/storage/data/.gitkeep
+honeypot/storage/logs/*
+!honeypot/storage/logs/.gitkeep
+honeypot/storage/models/*
+!honeypot/storage/models/.gitkeep
+honeypot/storage/results/*
+!honeypot/storage/results/.gitkeep
+honeypot/storage/backups/
 
 # OS & Editor Files
 .DS_Store
