@@ -62,7 +62,7 @@ export function mapBackendDecoy(d: BackendDecoy): DecoyItem {
       image: d.protocol ? `${d.serviceType} (${d.protocol})` : d.serviceType,
       hostNode: d.host || '0.0.0.0',
     },
-    backendControlSupported: false,
+    backendControlSupported: true,
     configFields,
   };
 }
@@ -97,7 +97,13 @@ export function useDecoys() {
   }, [loadDecoys]);
 
   useSocketSync(
-    ['decoy:heartbeat', 'decoy:updated', 'session:created', 'session:closed'],
+    [
+      'decoy:heartbeat',
+      'decoy:updated',
+      'server:heartbeat',
+      'session:created',
+      'session:closed',
+    ],
     () => {
       void loadDecoys(true);
     },
@@ -122,6 +128,19 @@ export function useDecoys() {
     void loadDecoys(true);
   }, [loadDecoys]);
 
+  const createDecoy = useCallback(
+    async (input: {
+      decoyId: string;
+      name: string;
+      serviceType: 'ssh' | 'http' | 'database';
+      port: number;
+    }) => {
+      await apiClient.post('/decoys', input);
+      await loadDecoys(true);
+    },
+    [loadDecoys]
+  );
+
   return {
     decoys,
     summary,
@@ -129,5 +148,6 @@ export function useDecoys() {
     refreshing,
     error,
     refresh,
+    createDecoy,
   };
 }

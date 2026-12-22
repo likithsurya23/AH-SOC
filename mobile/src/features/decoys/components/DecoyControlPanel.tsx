@@ -1,19 +1,27 @@
 import React from 'react';
-import { Alert, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '@/components/ui/Card';
+import { getApiErrorMessage } from '@/services/api/api-error';
 import { colors } from '@/theme';
 import type { DecoyItem } from '../types/decoy.types';
 
 interface DecoyControlPanelProps {
   decoy: DecoyItem;
+  actionLoading?: boolean;
+  onLifecycleAction: (action: 'start' | 'stop' | 'restart') => Promise<void>;
+  onDelete: () => Promise<void>;
 }
 
-export function DecoyControlPanel({ decoy }: DecoyControlPanelProps) {
-  const controlsEnabled = decoy.backendControlSupported;
+export function DecoyControlPanel({
+  decoy,
+  actionLoading = false,
+  onLifecycleAction,
+  onDelete,
+}: DecoyControlPanelProps) {
+  const controlsEnabled = decoy.backendControlSupported && !actionLoading;
 
   const handleLifecycleAction = (action: 'Start' | 'Stop' | 'Restart') => {
-    console.log('[Decoys] Lifecycle button pressed:', decoy.id, action);
     if (!controlsEnabled) return;
 
     Alert.alert(
@@ -25,7 +33,32 @@ export function DecoyControlPanel({ decoy }: DecoyControlPanelProps) {
           text: action,
           style: action === 'Stop' ? 'destructive' : 'default',
           onPress: () => {
-            console.log('[Decoys] Confirmed lifecycle action:', action);
+            void onLifecycleAction(
+              action.toLowerCase() as 'start' | 'stop' | 'restart'
+            ).catch((err) => {
+              Alert.alert('Operation Failed', getApiErrorMessage(err));
+            });
+          },
+        },
+      ]
+    );
+  };
+
+  const handleDelete = () => {
+    if (!controlsEnabled) return;
+
+    Alert.alert(
+      `Delete ${decoy.name}`,
+      `Remove decoy "${decoy.id}" from runtime and registry?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            void onDelete().catch((err) => {
+              Alert.alert('Delete Failed', getApiErrorMessage(err));
+            });
           },
         },
       ]
@@ -46,12 +79,17 @@ export function DecoyControlPanel({ decoy }: DecoyControlPanelProps) {
           elevation: 2,
         }}
       >
-        <Text
-          className="text-sm font-bold"
-          style={{ color: colors.text.primary }}
-        >
-          Service Controls
-        </Text>
+        <View className="flex-row items-center justify-between">
+          <Text
+            className="text-sm font-bold"
+            style={{ color: colors.text.primary }}
+          >
+            Service Controls
+          </Text>
+          {actionLoading ? (
+            <ActivityIndicator size="small" color={colors.brand.primary} />
+          ) : null}
+        </View>
 
         {!controlsEnabled ? (
           <View
@@ -113,6 +151,24 @@ export function DecoyControlPanel({ decoy }: DecoyControlPanelProps) {
             </TouchableOpacity>
           ))}
         </View>
+
+        <TouchableOpacity
+          disabled={!controlsEnabled}
+          onPress={handleDelete}
+          className="mt-3 h-10 flex-row items-center justify-center rounded-xl border"
+          style={{
+            borderColor: '#FECACA',
+            backgroundColor: '#FEF2F2',
+            opacity: controlsEnabled ? 1 : 0.55,
+          }}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !controlsEnabled }}
+        >
+          <Ionicons name="trash-outline" size={15} color="#DC2626" />
+          <Text className="ml-1.5 text-xs font-bold" style={{ color: '#DC2626' }}>
+            Delete Decoy
+          </Text>
+        </TouchableOpacity>
       </Card>
 
       {/* Supported Configuration Fields */}

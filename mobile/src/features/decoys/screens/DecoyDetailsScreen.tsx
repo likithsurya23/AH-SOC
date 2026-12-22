@@ -17,7 +17,20 @@ interface DecoyDetailsScreenProps {
 
 export function DecoyDetailsScreen({ decoyId }: DecoyDetailsScreenProps) {
   const insets = useSafeAreaInsets();
-  const { decoy, loading, error, reload } = useDecoyDetails(decoyId);
+  const {
+    decoy,
+    loading,
+    actionLoading,
+    error,
+    reload,
+    executeLifecycle,
+    deleteDecoy,
+  } = useDecoyDetails(decoyId);
+
+  const handleDelete = async () => {
+    await deleteDecoy();
+    router.back();
+  };
 
   return (
     <View
@@ -47,13 +60,18 @@ export function DecoyDetailsScreen({ decoyId }: DecoyDetailsScreenProps) {
           }}
         >
           <DecoyDetailsSummary decoy={decoy} />
-          <DecoyControlPanel decoy={decoy} />
+          <DecoyControlPanel
+            decoy={decoy}
+            actionLoading={actionLoading}
+            onLifecycleAction={executeLifecycle}
+            onDelete={handleDelete}
+          />
 
           <Text
             className="mt-6 text-center text-[11px] font-medium"
             style={{ color: colors.text.muted }}
           >
-            LIVE DECOY TELEMETRY · RUNTIME ORCHESTRATION EXPLICITLY GUARDED
+            LIVE DECOY TELEMETRY · REMOTE RUNTIME ORCHESTRATION ENABLED
           </Text>
         </ScrollView>
       )}

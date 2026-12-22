@@ -84,14 +84,21 @@ export function useDashboard() {
       SOCKET_EVENTS.NOTIFICATION_READ,
       SOCKET_EVENTS.NOTIFICATION_READ_ALL,
       SOCKET_EVENTS.RESPONDER_UPDATED,
+      SOCKET_EVENTS.SERVER_HEARTBEAT,
     ],
     scheduleDebouncedRefresh,
     () => void loadAll(true)
   );
 
   useEffect(() => {
-    setSocketState(isConnected ? 'connected' : 'reconnecting');
-  }, [isConnected]);
+    if (isConnected) {
+      setSocketState('connected');
+    } else if (error) {
+      setSocketState('offline');
+    } else {
+      setSocketState('reconnecting');
+    }
+  }, [error, isConnected]);
 
   useEffect(() => {
     return () => {

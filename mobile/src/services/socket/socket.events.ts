@@ -11,6 +11,7 @@ export const SOCKET_EVENTS = {
   EVALUATION_UPDATED: 'evaluation:updated',
   RESPONDER_UPDATED: 'responder:updated',
   AUDIT_CREATED: 'audit:created',
+  SERVER_HEARTBEAT: 'server:heartbeat',
 } as const;
 
 export type SocketEventName =

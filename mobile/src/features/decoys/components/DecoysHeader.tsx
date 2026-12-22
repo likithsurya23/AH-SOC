@@ -14,9 +14,10 @@ import { colors, gradients } from '@/theme';
 
 interface DecoysHeaderProps {
   title: string;
+  onAddPress?: () => void;
 }
 
-export function DecoysHeader({ title }: DecoysHeaderProps) {
+export function DecoysHeader({ title, onAddPress }: DecoysHeaderProps) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
 
@@ -76,7 +77,19 @@ export function DecoysHeader({ title }: DecoysHeaderProps) {
           />
         </View>
 
-        <Text className="text-xl font-bold text-white">{title}</Text>
+        <Text className="flex-1 text-xl font-bold text-white">{title}</Text>
+
+        {onAddPress ? (
+          <TouchableOpacity
+            onPress={onAddPress}
+            className="h-9 w-9 items-center justify-center rounded-full"
+            style={{ backgroundColor: 'rgba(255,255,255,0.18)' }}
+            accessibilityRole="button"
+            accessibilityLabel="Register decoy"
+          >
+            <Ionicons name="add" size={20} color={colors.text.inverse} />
+          </TouchableOpacity>
+        ) : null}
       </View>
     </View>
   );

@@ -110,8 +110,14 @@ export function useSessions() {
   );
 
   useEffect(() => {
-    setConnectionState(isConnected ? 'connected' : 'connecting');
-  }, [isConnected]);
+    if (isConnected) {
+      setConnectionState('connected');
+    } else if (error) {
+      setConnectionState('offline');
+    } else {
+      setConnectionState('connecting');
+    }
+  }, [error, isConnected]);
 
   const filteredSessions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

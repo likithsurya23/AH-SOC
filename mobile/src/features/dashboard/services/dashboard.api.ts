@@ -98,8 +98,27 @@ function formatShortTime(iso: string): string {
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+interface BackendServerSummary {
+  serverId: string;
+  effectiveStatus?: 'online' | 'offline' | 'degraded';
+  status?: 'online' | 'offline' | 'degraded';
+}
+
 export async function fetchDashboardOverview(): Promise<DashboardOverviewData> {
-  const { data } = await apiClient.get<BackendDashboardOverview>('/dashboard/overview');
+  const [{ data }, serversRes] = await Promise.all([
+    apiClient.get<BackendDashboardOverview>('/dashboard/overview'),
+    apiClient
+      .get<{ servers: BackendServerSummary[] }>('/servers')
+      .catch(() => ({ data: { servers: [] as BackendServerSummary[] } })),
+  ]);
+  const servers = serversRes.data?.servers || [];
+  const onlineServers = servers.filter(
+    (s) => (s.effectiveStatus || s.status) === 'online'
+  ).length;
+  const runtimeSummary =
+    servers.length === 0
+      ? 'Runtime: Not registered'
+      : `Runtime: ${onlineServers}/${servers.length} online`;
 
   const decoys: DecoyService[] = data.decoys.map((d) => ({
     id: d.decoyId,
@@ -158,10 +177,10 @@ export async function fetchDashboardOverview(): Promise<DashboardOverviewData> {
       isStale: Boolean(data.networkHealth.isStale),
       summary:
         data.networkHealth.totalDecoys === 0
-          ? 'No decoy services registered yet'
+          ? `No decoy services registered yet · ${runtimeSummary}`
           : data.networkHealth.isStale
-            ? `${data.networkHealth.onlineCount} of ${data.networkHealth.configuredCount} decoys online (heartbeat stale)`
-            : `${data.networkHealth.onlineCount} of ${data.networkHealth.configuredCount} configured decoys online`,
+            ? `${data.networkHealth.onlineCount} of ${data.networkHealth.configuredCount} decoys online (heartbeat stale) · ${runtimeSummary}`
+            : `${data.networkHealth.onlineCount} of ${data.networkHealth.configuredCount} configured decoys online · ${runtimeSummary}`,
     },
     metrics: [
       {
