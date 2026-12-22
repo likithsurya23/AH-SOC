@@ -45,91 +45,6 @@ services:
     cpus: "1.00"
     networks:
       - backend-internal
-      - honeypot-ingest
-
-  ssh-honeypot:
-    build:
-      context: ./honeypot/ssh
-      dockerfile: Dockerfile
-    container_name: adaptive-honeypot-ssh-01
-    restart: unless-stopped
-    env_file:
-      - ./honeypot/ssh/.env
-    environment:
-      BACKEND_API_URL: "http://backend:5000/api"
-    depends_on:
-      backend:
-        condition: service_healthy
-    ports:
-      - "2222:2222"
-    read_only: true
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=16m
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    pids_limit: 64
-    mem_limit: 256m
-    cpus: "0.50"
-    networks:
-      - honeypot-ingest
-
-  http-honeypot:
-    build:
-      context: ./honeypot/http
-      dockerfile: Dockerfile
-    container_name: adaptive-honeypot-http-01
-    restart: unless-stopped
-    env_file:
-      - ./honeypot/http/.env
-    environment:
-      BACKEND_API_URL: "http://backend:5000/api"
-    depends_on:
-      backend:
-        condition: service_healthy
-    ports:
-      - "8080:8080"
-    read_only: true
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=16m
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    pids_limit: 64
-    mem_limit: 256m
-    cpus: "0.50"
-    networks:
-      - honeypot-ingest
-
-  database-honeypot:
-    build:
-      context: ./honeypot/database
-      dockerfile: Dockerfile
-    container_name: adaptive-honeypot-db-01
-    restart: unless-stopped
-    env_file:
-      - ./honeypot/database/.env
-    environment:
-      BACKEND_API_URL: "http://backend:5000/api"
-    depends_on:
-      backend:
-        condition: service_healthy
-    ports:
-      - "3306:3306"
-    read_only: true
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=16m
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    pids_limit: 64
-    mem_limit: 256m
-    cpus: "0.50"
-    networks:
-      - honeypot-ingest
 
   nginx:
     image: nginx:1.27-alpine
@@ -150,6 +65,4 @@ services:
 
 networks:
   backend-internal:
-    driver: bridge
-  honeypot-ingest:
     driver: bridge
